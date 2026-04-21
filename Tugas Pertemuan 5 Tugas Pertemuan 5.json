@@ -1,0 +1,320 @@
+{
+  "name": "Tugas Pertemuan 5 Tugas Pertemuan 5",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 7 * * *"
+            }
+          ]
+        }
+      },
+      "id": "cf54e89a-bcfd-410d-8753-21e508a2264b",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1,
+      "position": [
+        -384,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://www.cnbcindonesia.com/market/rss",
+        "options": {}
+      },
+      "id": "9744fa5d-0632-4c2d-ae5e-68e891a2bf83",
+      "name": "CNBC Indonesia RSS",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1,
+      "position": [
+        -128,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://finance.detik.com/rss",
+        "options": {}
+      },
+      "id": "4a260bac-476a-4189-9938-69bfdf646283",
+      "name": "Finance Detik RSS",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1,
+      "position": [
+        -128,
+        192
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "b9440a92-9c03-4246-9d02-8772c2254109",
+      "name": "Menggabungkan 2 Output RSS",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 2,
+      "position": [
+        128,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "maxItems": 10
+      },
+      "id": "c009a33a-5547-44c3-b138-90e20e947d80",
+      "name": "Membatasi hanya 10",
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        368,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.link }}",
+        "options": {}
+      },
+      "id": "a0e8669a-a41b-4940-926f-70f5c7c9b6bc",
+      "name": "Unduh halaman web dari setiap URL",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        624,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "5001998093",
+        "text": "={{ $json.text }}",
+        "additionalFields": {}
+      },
+      "id": "e9713da3-607a-465a-b43b-b1ad7d960446",
+      "name": "Send a text message",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1,
+      "position": [
+        640,
+        432
+      ],
+      "webhookId": "2c134a54-e1c7-4631-8c0b-61328b86341e",
+      "credentials": {
+        "telegramApi": {
+          "id": "8g99ErS7vVL5nvf0",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "extractHtmlContent",
+        "extractionValues": {
+          "values": [
+            {
+              "key": "text",
+              "cssSelector": "body"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.2,
+      "position": [
+        -320,
+        432
+      ],
+      "id": "82728d2e-b37c-4a8b-a5e9-52c144fb4aac",
+      "name": "HTML"
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "text"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        -48,
+        432
+      ],
+      "id": "08843050-20b4-4260-ba3a-3dfd2dccb941",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Berikut 10 berita keuangan hari ini:\n\n{{ $json.text }}\n\nPilih 5 berita paling penting dan ringkas masing-masing 1 kalimat.",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        192,
+        432
+      ],
+      "id": "2ed8b298-af42-477f-817c-243d8e427c92",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite-preview",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        128,
+        640
+      ],
+      "id": "c39e6395-962e-4f71-8da0-473364a87afe",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "WqrDbuKVUCNdTWEE",
+          "name": "Google Gemini(PaLM) Api account 3"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "CNBC Indonesia RSS",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Finance Detik RSS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CNBC Indonesia RSS": {
+      "main": [
+        [
+          {
+            "node": "Menggabungkan 2 Output RSS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Finance Detik RSS": {
+      "main": [
+        [
+          {
+            "node": "Menggabungkan 2 Output RSS",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Menggabungkan 2 Output RSS": {
+      "main": [
+        [
+          {
+            "node": "Membatasi hanya 10",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Membatasi hanya 10": {
+      "main": [
+        [
+          {
+            "node": "Unduh halaman web dari setiap URL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unduh halaman web dari setiap URL": {
+      "main": [
+        [
+          {
+            "node": "HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTML": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "f483ee12-d7e6-44dd-a2c5-036ed71a26d8",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "90878207735c29d8d25f252dc76fe738a383a52987abadf51e7fc923095cafc4"
+  },
+  "id": "ZrYT2UTtuzSTYY21",
+  "tags": []
+}
